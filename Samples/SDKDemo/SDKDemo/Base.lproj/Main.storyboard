@@ -128,13 +128,13 @@
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                         <constraints>
                             <constraint firstItem="ojQ-vC-Oe4" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" constant="25" id="6TQ-C0-TGY"/>
-                            <constraint firstItem="nEP-7n-bM6" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="5" id="As1-3K-S9D"/>
-                            <constraint firstItem="Ywf-vA-zdt" firstAttribute="centerX" secondItem="6Tk-OE-BBY" secondAttribute="centerX" id="ECG-Yd-L5r"/>
+                            <constraint firstItem="nEP-7n-bM6" firstAttribute="leading" secondItem="8bC-Xf-vdC" secondAttribute="leading" constant="5" id="As1-3K-S9D"/>
+                            <constraint firstItem="Ywf-vA-zdt" firstAttribute="centerX" secondItem="8bC-Xf-vdC" secondAttribute="centerX" id="ECG-Yd-L5r"/>
                             <constraint firstItem="Ywf-vA-zdt" firstAttribute="top" secondItem="ojQ-vC-Oe4" secondAttribute="bottom" constant="25" id="FiY-2B-zqd"/>
                             <constraint firstItem="utJ-7P-8Ti" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" constant="50" id="Frq-Ff-Af4"/>
                             <constraint firstItem="ojQ-vC-Oe4" firstAttribute="centerX" secondItem="8bC-Xf-vdC" secondAttribute="centerX" id="N43-Cq-K4j"/>
                             <constraint firstItem="nEP-7n-bM6" firstAttribute="top" secondItem="Ywf-vA-zdt" secondAttribute="bottom" constant="50" id="QXJ-fG-Lxq"/>
-                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="nEP-7n-bM6" secondAttribute="trailing" constant="5" id="Qb2-nv-P8t"/>
+                            <constraint firstItem="8bC-Xf-vdC" firstAttribute="trailing" secondItem="nEP-7n-bM6" secondAttribute="trailing" constant="5" id="Qb2-nv-P8t"/>
                             <constraint firstItem="utJ-7P-8Ti" firstAttribute="centerX" secondItem="8bC-Xf-vdC" secondAttribute="centerX" id="pYR-LH-6Jd"/>
                         </constraints>
                     </view>

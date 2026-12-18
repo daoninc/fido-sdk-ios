@@ -85,93 +85,93 @@ let package = Package(
     targets: [
          .binaryTarget(
             name: "DaonAuthenticatorFace",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonAuthenticatorFace.xcframework.zip",
-            checksum: "c59bcc74e8d70dde58a0cdf8b2a60d36d0e9df0714a54b785f60f41524d4c70e"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonAuthenticatorFace.xcframework.zip",
+            checksum: "f9c31d5531ecb3dd20d6e686f018be20526083a8a7c398efe87dc3b9f77ba411"
          ),
          .binaryTarget(
             name: "DaonAuthenticatorFaceIFP",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonAuthenticatorFaceIFP.xcframework.zip",
-            checksum: "417e684041bf2a945d580e50e6ec6a011a794c5160fa7174d7a29e86ee7e9c16"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonAuthenticatorFaceIFP.xcframework.zip",
+            checksum: "b787f63035dfe972107bcc94cd572186e75985fcf22be6024f365ec4eba8a8ac"
          ),
          .binaryTarget(
             name: "DaonAuthenticatorFaceV3Support",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonAuthenticatorFaceV3Support.xcframework.zip",
-            checksum: "4c1633c81e6feefd754d5501656e5c1d83f7ca486290f28fc75b825661c199f2"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonAuthenticatorFaceV3Support.xcframework.zip",
+            checksum: "20334ed87feffa9f556455f8d549c099061c12cd13593a64021fefc0e6fa56c3"
          ),
          .binaryTarget(
             name: "DaonAuthenticatorPasscode",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonAuthenticatorPasscode.xcframework.zip",
-            checksum: "b6ff38e1fa5e55984c976b74efd2bfa7007fa6bce841efc2234661d441f593cb"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonAuthenticatorPasscode.xcframework.zip",
+            checksum: "5135bcb17356fe34a7fece84b5579013f617df6b26cec2f227d3217d1af2d44f"
          ),
          .binaryTarget(
             name: "DaonAuthenticatorVoice",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonAuthenticatorVoice.xcframework.zip",
-            checksum: "c477783ee37ee54cc7fafc7eb086c4d4da3e31b875cf1e285a3556277f470844"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonAuthenticatorVoice.xcframework.zip",
+            checksum: "7ee8809fcad900494caf28e2cb3084a9463f6a9ece40b217bf168e385ee49dbf"
          ),
          .binaryTarget(
             name: "DaonDeviceSignals",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonDeviceSignals.xcframework.zip",
-            checksum: "d1d38caf8897e3733a3c97703b02f8cefa695c2e1b6337826aea26634932a22a"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonDeviceSignals.xcframework.zip",
+            checksum: "74706fdc55ebc68af706dec18f0aee6fc271f6429e322e9d1291473d0cbe446d"
          ),
          .binaryTarget(
             name: "DaonFaceCapture",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonFaceCapture.xcframework.zip",
-            checksum: "686cf208bf85e721808fde4075f85442795ba707a104323892244a15004dd54d"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonFaceCapture.xcframework.zip",
+            checksum: "b17eb39c523c56e69dcd7dd6090a8a253764096f3816f5e0e45ea1a49cab0edb"
          ),
          .binaryTarget(
             name: "DaonFaceDetector",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonFaceDetector.xcframework.zip",
-            checksum: "9bd0284febe078740b6f28f661ec61a10627c8942d8941cbf2d1d079f4d2d07c"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonFaceDetector.xcframework.zip",
+            checksum: "5d874688b79ee1bbf6f6d4cd3ba14251073070b571f273e5f38c87a7c8776cbd"
          ),
          .binaryTarget(
             name: "DaonFaceLivenessBlink",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonFaceLivenessBlink.xcframework.zip",
-            checksum: "17f7f30f4f94ba5487161a44c63a355a7d574c12a1c9eaadf3e93db25e34d00a"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonFaceLivenessBlink.xcframework.zip",
+            checksum: "4063d702869d642279d9f4c2faab3af19db4d34441ed08c7a8a6a92f5930eb41"
          ),
          .binaryTarget(
             name: "DaonFaceMaskDetector",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonFaceMaskDetector.xcframework.zip",
-            checksum: "141fa7f69b497abd22d9ac3d27e4d2c2f95b0f41f3e96409ade3cdf01f2b0af9"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonFaceMaskDetector.xcframework.zip",
+            checksum: "1540980de8f9ad1311b671a60c48c8dfb13f34c22958dca458aa870f5d176b35"
          ),
          .binaryTarget(
             name: "DaonFaceMatcher",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonFaceMatcher.xcframework.zip",
-            checksum: "d1c2eb55701c2bb949f5d13e9485e87ef21fbb5f123166abd272d194419decd1"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonFaceMatcher.xcframework.zip",
+            checksum: "53349e33c4cb21482923943137953d6487153a1397cdf9a69bab81ba19753985"
          ),
          .binaryTarget(
             name: "DaonFacePassiveLiveness",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonFacePassiveLiveness.xcframework.zip",
-            checksum: "2edb9d63f0ed6fc6f7aaac2ce8f5eb8652d3661270bca7f7c8d7a92b21410c45"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonFacePassiveLiveness.xcframework.zip",
+            checksum: "6786da6a72c702233e46a744e9e0d1f3fc27cf86c39f60352f9b1f12a65d7daf"
          ),
          .binaryTarget(
             name: "DaonFaceQuality",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonFaceQuality.xcframework.zip",
-            checksum: "a07c709a0b8239e217302f89b08e2ae083b62354c61f8337a36dac7f25c1eb53"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonFaceQuality.xcframework.zip",
+            checksum: "fc876f66ea3b4048c2358527b3343666cf2dde60f44ef45cbeeb39d6e801eb2d"
          ),
          .binaryTarget(
             name: "DaonFaceSDK",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonFaceSDK.xcframework.zip",
-            checksum: "b861d9b3fc947eeb866bbf627f7b1c2c18bba56de62e93f033000348f62963fc"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonFaceSDK.xcframework.zip",
+            checksum: "80fe39f863f0de37065792fdf8df2f8e4986ac258b6c97ae1e3790dc38bf92e1"
          ),
          .binaryTarget(
             name: "DaonFIDOSDK",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonFIDOSDK.xcframework.zip",
-            checksum: "f368eb31e0b22180d7d26dc0acc2ea31fe9481751a95463b1a87c076cd2b0c74"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonFIDOSDK.xcframework.zip",
+            checksum: "5b02d795e633b3907e82d2066dadbc0bb84362166d005977434417aaf63929b8"
          ),
          .binaryTarget(
             name: "DaonService",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/DaonService.xcframework.zip",
-            checksum: "9f9ec60d71196cf794a3371e99771034bca771863f533a16c5414714643223ee"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/DaonService.xcframework.zip",
+            checksum: "d0b3e61be100d68e162f081ce8db18a9b42cf9e6b27de06cc01b3a0f0e54d365"
          ),
          .binaryTarget(
             name: "IDLiveFaceCamera",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/IDLiveFaceCamera.xcframework.zip",
-            checksum: "86494a826496927be157dd4139b99e0bb0e9cc694870b98829e65840ccb7a4db"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/IDLiveFaceCamera.xcframework.zip",
+            checksum: "4638b23e8722e771b1b1e20b202672a23ee1788b9627338824df2c47448990b9"
          ),
          .binaryTarget(
             name: "IDLiveFaceIAD",
-            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.4/IDLiveFaceIAD.xcframework.zip",
-            checksum: "07958cf4d760aca9a36451bca2d01b248be6f820d1b66184e160bb30c73a38ac"
+            url: "https://github.com/daoninc/fido-sdk-ios/releases/download/4.11.37/IDLiveFaceIAD.xcframework.zip",
+            checksum: "849f7037ef8d0f0b5733f98c1f6fd4958ed6e4e970c38d03e47f608fa6e2e5a1"
          ),
     ]
 )

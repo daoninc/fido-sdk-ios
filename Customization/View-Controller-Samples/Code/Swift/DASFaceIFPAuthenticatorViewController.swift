@@ -7,7 +7,7 @@
 
 import DaonFIDOSDK
 import DaonAuthenticatorFaceIFP
-
+import DaonFaceSDK
 
 // View Controller for collecting a face image.
 //
@@ -43,6 +43,13 @@ class DASFaceIFPAuthenticatorViewController: DASAuthenticatorViewControllerBase 
     @IBAction func startCaptureButtonClicked(_ sender: UIButton?) {
                 
         isRegistration = singleAuthenticatorContext?.isRegistration ?? true;
+
+        // Use the device model so iPhone Duo gets the same style folded or unfolded.
+        #if targetEnvironment(simulator)
+        let modelIdentifier = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]
+        #else
+        let modelIdentifier = DASUtils.devicePlatform()
+        #endif
     
         // Configure the face controller
         capture = DASFaceCapture(context: singleAuthenticatorContext)
@@ -53,7 +60,7 @@ class DASFaceIFPAuthenticatorViewController: DASAuthenticatorViewControllerBase 
         capture?.quality = .low
         capture?.captureMode = .manual
         capture?.messages = !useCustomView
-        capture?.style = .fullScreen
+        capture?.style = modelIdentifier == "iPhone19,4" ? .automatic : .fullScreen
         
         // if capture?.style != .fullScreen the true will disable drag to dismiss
 //        capture?.modalInPresentation = false
@@ -63,6 +70,10 @@ class DASFaceIFPAuthenticatorViewController: DASAuthenticatorViewControllerBase 
         capture?.trueDepthAssessment = trueDepthAssessmentEnabled
         capture?.trueDepthRequireIdentityMatch = false
 
+        capture?.setParameters([
+            kDFSConfigQualityThresholdEyesOpenKey: 0.65,
+            kDFSConfigQualityThresholdEyeDistanceMaxRatioKey: 0.22
+        ])
                         
         capture?.start(controller: self) {
             print("CAPTURE DONE")
@@ -122,91 +133,128 @@ class DASFaceIFPAuthenticatorViewController: DASAuthenticatorViewControllerBase 
     var retryButton: UIButton? = nil
     var confirmButton: UIButton? = nil
     var statusLabel: UILabel? = nil
-    var oval: OvalMaskView = OvalMaskView()
+    private var oval: OvalMaskView?
     var busyIndicator: UIActivityIndicatorView = UIActivityIndicatorView(style: .large)
     
-    private func createCustomView(frame:CGRect) -> UIView {
-        let customViewContainer = UIView()
+    private func createCustomView(frame: CGRect) -> UIView {
+        let customViewContainer = FaceCaptureOverlayView(frame: frame)
         customViewContainer.autoresizingMask = [.flexibleHeight, .flexibleWidth]
-        customViewContainer.frame = frame
-        
-        oval.frame = CGRect(x: 0, y: 0, width: frame.width, height:frame.height)
-                
-        let buttonXOffset = 20
-        let buttonYOffset = 40
-        let buttonY = Int(frame.height * 3/4) + buttonYOffset
-        
-        let buttonHeight = 40
-        let buttonWidth = 140
-        
-        statusLabel = UILabel()
-        statusLabel?.text = "Get ready to capture your face"
-        statusLabel?.frame = CGRect(x: 0, y: buttonY, width: Int(view.frame.width) - 100, height: 60)
-        statusLabel?.center.x = view.center.x
-        statusLabel?.textAlignment = .center
-        statusLabel?.numberOfLines = 3
-        statusLabel?.lineBreakMode = .byWordWrapping
-        statusLabel?.textColor = .white
-        statusLabel?.layer.masksToBounds = true
-        statusLabel?.layer.cornerRadius = 8
-        statusLabel?.backgroundColor = .black.withAlphaComponent(0.5)
-        statusLabel?.isHidden = true
-        
-        startButton = createButton(title: "Start",
-                                   color: .systemBlue,
-                                   x: 0,
-                                   y: buttonY,
-                                   width: buttonWidth,
-                                   height: buttonHeight)
-        startButton?.center.x = view.center.x
-        
-        startButton?.addTarget(self, action: #selector(startButtonClicked), for: .touchUpInside)
-        
-        retryButton = createButton(title: "Retry",
-                                   color: .systemBlue,
-                                   x: Int(view.frame.minX) + buttonXOffset,
-                                   y: buttonY,
-                                   width: buttonWidth,
-                                   height: buttonHeight)
-        retryButton?.addTarget(self, action: #selector(retryButtonClicked), for: .touchUpInside)
-        retryButton?.isHidden = true
+        let oval = customViewContainer.oval
+        self.oval = oval
 
-        confirmButton = createButton(title: "Confirm",
-                                     color: .systemGreen,
-                                     x: Int(view.frame.maxX) - buttonWidth - buttonXOffset,
-                                     y: buttonY,
-                                     width: buttonWidth,
-                                     height: buttonHeight)
-        confirmButton?.addTarget(self, action: #selector(confirmButtonClicked), for: .touchUpInside)
-        confirmButton?.isHidden = true
+        let statusLabel = UILabel()
+        statusLabel.text = "Get ready to capture your face"
+        statusLabel.textAlignment = .center
+        statusLabel.numberOfLines = 3
+        statusLabel.lineBreakMode = .byWordWrapping
+        statusLabel.textColor = .white
+        statusLabel.layer.masksToBounds = true
+        statusLabel.layer.cornerRadius = 8
+        statusLabel.backgroundColor = .black.withAlphaComponent(0.5)
+        statusLabel.isHidden = true
+        self.statusLabel = statusLabel
 
-        let cancelButton = createButton(title: "X",
-                                     color: .systemGray,
-                                     x: Int(view.frame.minX) + buttonXOffset,
-                                     y: buttonHeight,
-                                     width: buttonWidth / 2,
-                                     height: buttonHeight)
+        let startButton = createButton(title: "Start", color: .systemBlue)
+        startButton.addTarget(self, action: #selector(startButtonClicked), for: .touchUpInside)
+        self.startButton = startButton
+
+        let retryButton = createButton(title: "Retry", color: .systemBlue)
+        retryButton.addTarget(self, action: #selector(retryButtonClicked), for: .touchUpInside)
+        retryButton.isHidden = true
+        self.retryButton = retryButton
+
+        let confirmButton = createButton(title: "Confirm", color: .systemGreen)
+        confirmButton.addTarget(self, action: #selector(confirmButtonClicked), for: .touchUpInside)
+        confirmButton.isHidden = true
+        self.confirmButton = confirmButton
+
+        let cancelButton = createButton(title: "X", color: .systemGray)
         cancelButton.addTarget(self, action: #selector(cancelButtonClicked), for: .touchUpInside)
-
-        
-        busyIndicator.center = view.center
-        busyIndicator.frame.origin.y = CGFloat(buttonY)
         busyIndicator.color = .white
-        
-        customViewContainer.addSubview(oval)
-        customViewContainer.addSubview(busyIndicator)
-        customViewContainer.addSubview(statusLabel!)
-        customViewContainer.addSubview(startButton!)
-        customViewContainer.addSubview(retryButton!)
-        customViewContainer.addSubview(confirmButton!)
-        customViewContainer.addSubview(cancelButton)
-        
+
+        let controlsPanel = customViewContainer.controlsPanel
+        controlsPanel.backgroundColor = .black.withAlphaComponent(0.4)
+        for view in [oval, controlsPanel, cancelButton] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            customViewContainer.addSubview(view)
+        }
+
+        let safeArea = customViewContainer.safeAreaLayoutGuide
+        let controlsArea = controlsPanel.safeAreaLayoutGuide
+        let controls: [UIView] = [busyIndicator, statusLabel, startButton, retryButton, confirmButton]
+        for control in controls {
+            control.translatesAutoresizingMaskIntoConstraints = false
+            controlsPanel.addSubview(control)
+        }
+
+        let preferredButtonWidth = startButton.widthAnchor.constraint(equalToConstant: 140)
+        preferredButtonWidth.priority = .defaultHigh
+
+        NSLayoutConstraint.activate([
+            oval.topAnchor.constraint(equalTo: customViewContainer.topAnchor),
+            oval.leadingAnchor.constraint(equalTo: customViewContainer.leadingAnchor),
+            oval.trailingAnchor.constraint(equalTo: customViewContainer.trailingAnchor),
+
+            cancelButton.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: 20),
+            cancelButton.topAnchor.constraint(equalTo: safeArea.topAnchor, constant: 12),
+            cancelButton.widthAnchor.constraint(equalToConstant: 70),
+            cancelButton.heightAnchor.constraint(equalToConstant: 40),
+
+            startButton.centerXAnchor.constraint(equalTo: controlsArea.centerXAnchor),
+            startButton.centerYAnchor.constraint(equalTo: controlsArea.centerYAnchor),
+            startButton.heightAnchor.constraint(equalToConstant: 40),
+            preferredButtonWidth,
+
+            retryButton.widthAnchor.constraint(equalTo: startButton.widthAnchor),
+            retryButton.heightAnchor.constraint(equalTo: startButton.heightAnchor),
+            confirmButton.widthAnchor.constraint(equalTo: startButton.widthAnchor),
+            confirmButton.heightAnchor.constraint(equalTo: startButton.heightAnchor),
+
+            statusLabel.centerYAnchor.constraint(equalTo: controlsArea.centerYAnchor),
+            statusLabel.heightAnchor.constraint(equalToConstant: 60),
+            busyIndicator.centerXAnchor.constraint(equalTo: controlsArea.centerXAnchor),
+            busyIndicator.centerYAnchor.constraint(equalTo: controlsArea.centerYAnchor)
+        ])
+
+        customViewContainer.footerConstraints = [
+            oval.bottomAnchor.constraint(equalTo: controlsPanel.topAnchor),
+            controlsPanel.topAnchor.constraint(equalTo: safeArea.bottomAnchor, constant: -96),
+            controlsPanel.leadingAnchor.constraint(equalTo: customViewContainer.leadingAnchor),
+            controlsPanel.trailingAnchor.constraint(equalTo: customViewContainer.trailingAnchor),
+            controlsPanel.bottomAnchor.constraint(equalTo: customViewContainer.bottomAnchor),
+
+            startButton.widthAnchor.constraint(lessThanOrEqualTo: controlsArea.widthAnchor, multiplier: 0.5, constant: -30),
+            retryButton.leadingAnchor.constraint(equalTo: controlsArea.leadingAnchor, constant: 20),
+            retryButton.centerYAnchor.constraint(equalTo: controlsArea.centerYAnchor),
+            confirmButton.trailingAnchor.constraint(equalTo: controlsArea.trailingAnchor, constant: -20),
+            confirmButton.centerYAnchor.constraint(equalTo: controlsArea.centerYAnchor),
+            statusLabel.leadingAnchor.constraint(equalTo: controlsArea.leadingAnchor, constant: 50),
+            statusLabel.trailingAnchor.constraint(equalTo: controlsArea.trailingAnchor, constant: -50)
+        ]
+
+        customViewContainer.sideConstraints = [
+            oval.bottomAnchor.constraint(equalTo: customViewContainer.bottomAnchor),
+            controlsPanel.topAnchor.constraint(equalTo: safeArea.topAnchor),
+            controlsPanel.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor),
+            controlsPanel.bottomAnchor.constraint(equalTo: safeArea.bottomAnchor),
+            controlsPanel.widthAnchor.constraint(equalToConstant: FaceCaptureOverlayView.sideControlsWidth),
+
+            startButton.widthAnchor.constraint(lessThanOrEqualTo: controlsArea.widthAnchor, constant: -24),
+            confirmButton.centerXAnchor.constraint(equalTo: controlsArea.centerXAnchor),
+            confirmButton.centerYAnchor.constraint(equalTo: controlsArea.centerYAnchor, constant: -26),
+            retryButton.centerXAnchor.constraint(equalTo: controlsArea.centerXAnchor),
+            retryButton.centerYAnchor.constraint(equalTo: controlsArea.centerYAnchor, constant: 26),
+            statusLabel.leadingAnchor.constraint(equalTo: controlsArea.leadingAnchor, constant: 12),
+            statusLabel.trailingAnchor.constraint(equalTo: controlsArea.trailingAnchor, constant: -12)
+        ]
+        NSLayoutConstraint.activate(customViewContainer.footerConstraints)
+
         return customViewContainer
     }
     
-    private func createButton(title: String, color: UIColor, x: Int, y: Int, width: Int, height: Int) -> UIButton {
+    private func createButton(title: String, color: UIColor) -> UIButton {
         
-        let button = UIButton(frame: CGRect(x: x, y: y, width: width, height: height))
+        let button = UIButton()
         button.setTitle(title, for: .normal)
         button.setTitleColor(.white, for: .normal)
         button.backgroundColor = .black.withAlphaComponent(0.5)
@@ -257,48 +305,128 @@ class DASFaceIFPAuthenticatorViewController: DASAuthenticatorViewControllerBase 
     }
 }
 
-final class OvalMaskView: UIView {
+private final class FaceCaptureOverlayView: UIView {
 
-    private var ovalLayer = CAShapeLayer()
-    private let tagMask = 409
-    
-    var color: UIColor = .white
-    
-    func color(_ color: UIColor) {
-        if color != self.color {
-            self.color = color
-            self.setNeedsDisplay()
+    static let sideControlsWidth: CGFloat = 160
+
+    let oval = OvalMaskView()
+    let controlsPanel = UIView()
+    var footerConstraints: [NSLayoutConstraint] = []
+    var sideConstraints: [NSLayoutConstraint] = []
+    private var usesSideControls = false
+
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+
+        // The camera SDK can attach the overlay after the sheet has already resized.
+        if let superview = superview {
+            frame = superview.bounds
         }
     }
-    
-    override func draw(_ rect: CGRect) {
-        super.draw(rect)
 
-        let ovalPath = UIBezierPath(ovalIn: CGRect(x: 20, y: 100, width: rect.width - 2 * 20, height: rect.height * 0.55))
-        ovalLayer = CAShapeLayer()
-        ovalLayer.path = ovalPath.cgPath
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        let size = bounds.inset(by: safeAreaInsets).size
+        let guideWidth = size.height * OvalMaskView.widthToHeightRatio
+        // Use side controls only when the guide can stay centered at full height.
+        let showSideControls = size.width > size.height && size.width >= guideWidth + 2 * Self.sideControlsWidth
+        if showSideControls != usesSideControls {
+            NSLayoutConstraint.deactivate(usesSideControls ? sideConstraints : footerConstraints)
+            NSLayoutConstraint.activate(showSideControls ? sideConstraints : footerConstraints)
+            usesSideControls = showSideControls
+            oval.fillsAvailableHeight = showSideControls
+            controlsPanel.backgroundColor = showSideControls ? .clear : .black.withAlphaComponent(0.4)
+        }
+
+        super.layoutSubviews()
+    }
+}
+
+final class OvalMaskView: UIView {
+
+    static let widthToHeightRatio: CGFloat = 3.0 / 4.0
+
+    private let ovalLayer = CAShapeLayer()
+    private let maskLayer = CAShapeLayer()
+    fileprivate var fillsAvailableHeight = false {
+        didSet { setNeedsLayout() }
+    }
+
+    var color: UIColor = .white {
+        didSet {
+            if color != oldValue {
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
+                ovalLayer.strokeColor = color.withAlphaComponent(0.8).cgColor
+                CATransaction.commit()
+            }
+        }
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        configureLayers()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        configureLayers()
+    }
+
+    private func configureLayers() {
+        backgroundColor = .clear
+        isOpaque = false
+
+        maskLayer.fillRule = .evenOdd
+        maskLayer.fillColor = UIColor.black.withAlphaComponent(0.4).cgColor
         ovalLayer.fillColor = UIColor.clear.cgColor
         ovalLayer.strokeColor = color.withAlphaComponent(0.8).cgColor
         ovalLayer.lineWidth = 5
-                
+
+        layer.addSublayer(maskLayer)
         layer.addSublayer(ovalLayer)
+    }
 
-        let outOvalPath = UIBezierPath(rect: bounds)
+    func color(_ color: UIColor) {
+        self.color = color
+    }
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+
+        // Shape-layer paths use local coordinates sized to the current view bounds.
+        let drawingBounds = CGRect(origin: .zero, size: bounds.size)
+        let guideBounds = fillsAvailableHeight ? drawingBounds.inset(by: safeAreaInsets) : drawingBounds
+        let topInset = fillsAvailableHeight ? 12 : max(100, safeAreaInsets.top + 64)
+        let maxHeight = fillsAvailableHeight ? guideBounds.height : guideBounds.height * 0.65
+        let availableWidth = max(0, guideBounds.width - 2 * 20)
+        let availableHeight = max(0, min(maxHeight, guideBounds.height - topInset - 12))
+
+        // Keep the same 3:4 portrait aspect ratio as the SwiftUI capture overlay.
+        let ovalHeight = min(availableHeight, availableWidth / Self.widthToHeightRatio)
+        let ovalWidth = ovalHeight * Self.widthToHeightRatio
+        let ovalY = fillsAvailableHeight ? guideBounds.midY - ovalHeight / 2 : guideBounds.minY + topInset
+        let ovalRect = CGRect(x: guideBounds.midX - ovalWidth / 2, y: ovalY, width: ovalWidth, height: ovalHeight)
+        let ovalPath = ovalHeight > 0 ? UIBezierPath(ovalIn: ovalRect) : UIBezierPath()
+        let outOvalPath = UIBezierPath(rect: drawingBounds)
         outOvalPath.append(ovalPath)
-        let outOvalLayer = CAShapeLayer()
-        outOvalLayer.path = outOvalPath.cgPath
-        outOvalLayer.fillRule = .evenOdd
 
-        // Set mask and background color and opacity
-        let maskView = UIView(frame: bounds)
-        maskView.tag = tagMask
-        maskView.layer.mask = outOvalLayer
-        maskView.backgroundColor = .clear.withAlphaComponent(0.4)
-        
-        // Only add once
-        if viewWithTag(tagMask) == nil {
-            addSubview(maskView)
-        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        maskLayer.frame = bounds
+        maskLayer.path = outOvalPath.cgPath
+        ovalLayer.frame = bounds
+        ovalLayer.path = ovalPath.cgPath
+        CATransaction.commit()
     }
 }
 
@@ -317,9 +445,9 @@ extension DASFaceIFPAuthenticatorViewController : @MainActor DASFaceCaptureDeleg
     func faceCaptureDidUpdate(result: Result, image: UIImage) {
         DispatchQueue.main.async {
             if result.hasAcceptableQuality && result.isFaceCentered {
-                self.oval.color(.systemGreen)
+                self.oval?.color(.systemGreen)
             } else {
-                self.oval.color(.systemRed)
+                self.oval?.color(.systemRed)
             }
         }
     }
@@ -378,4 +506,3 @@ extension DASFaceIFPAuthenticatorViewController : @MainActor DASFaceCaptureDeleg
         return true
     }
 }
-
